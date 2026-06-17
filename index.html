@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quest Construction — Roof Underwriter · Design Directions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=EB+Garamond:ital@1&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F1E9;--card:#FCFAF4;--ink:#1C1812;--ink-2:#4A4438;--mute:#8B8270;
+  --line:#E0D8C6;--line-2:#CBC1AA;--terra:#B9831A;--terra-deep:#8A5C0A;
+  --serif:'Marcellus',serif;--ital:'EB Garamond',serif;--sans:'Hanken Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;
+  --eo:cubic-bezier(.23,1,.32,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+::selection{background:var(--terra);color:#fff}
+:focus-visible{outline:2px solid var(--terra-deep);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 clamp(20px,3vw,44px)}
+
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;text-wrap:balance}
+em{font-family:var(--ital);font-style:italic;color:var(--terra-deep)}
+.mlabel{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:40;background:rgba(245,241,233,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:70px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .mark{width:36px;height:36px;border-radius:8px;background:var(--ink);color:var(--paper);display:grid;place-items:center}
+.brand .mark svg{width:19px;height:19px}
+.brand .t b{font-family:var(--serif);font-weight:400;font-size:17px;display:block;line-height:1.15}
+.brand .t span{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.bar-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#ECE6D9;border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:500;padding:.55em 1.2em;border-radius:99px;color:var(--mute);border:0;background:none;cursor:pointer;transition:.25s var(--eo);text-transform:uppercase}
+.seg button.on{background:var(--ink);color:#fff}
+.bench{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line-2);border-radius:99px;padding:9px 16px;transition:.25s}
+.bench:hover{border-color:var(--ink);color:var(--ink)}
+
+/* hero */
+.hero{padding:clamp(44px,6vw,80px) 0 clamp(30px,4vw,52px);text-align:center}
+.hero h1{font-size:clamp(32px,4.6vw,62px);max-width:22ch;margin:14px auto 16px}
+.hero p{color:var(--ink-2);max-width:64ch;margin:0 auto;font-size:16.5px}
+.hero .mlabel{color:var(--terra-deep)}
+.hero .note{margin:22px auto 0;max-width:60ch;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--mute);background:#EFE8D9;border:1px solid var(--line);border-radius:10px;padding:11px 16px;line-height:1.7}
+.hero .note b{color:var(--ink-2);font-weight:500}
+
+/* group divider */
+.group{grid-column:1/-1;display:flex;align-items:center;gap:18px;margin:clamp(22px,3vw,40px) 0 2px}
+.group:first-child{margin-top:0}
+.group .gl{font-family:var(--serif);font-size:clamp(20px,2vw,26px);white-space:nowrap}
+.group .gn{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--terra-deep)}
+.group .rule{flex:1;height:1px;background:var(--line-2)}
+
+/* grid of design cards */
+.deck{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(22px,2.6vw,38px);padding-bottom:clamp(60px,8vw,100px)}
+@media(max-width:1020px){.deck{grid-template-columns:1fr}}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(28,24,18,.07);display:flex;flex-direction:column}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px 16px}
+.dhead .lt{display:flex;align-items:baseline;gap:14px}
+.dhead .letter{font-family:var(--serif);font-size:15px;color:var(--terra-deep);border:1px solid var(--line-2);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;align-self:center}
+.dhead h2{font-size:clamp(22px,2vw,28px)}
+.dhead .tagline{font-family:var(--ital);font-style:italic;font-size:15px;color:var(--mute)}
+.open{display:inline-flex;align-items:center;gap:.5em;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#fff;background:var(--ink);border-radius:99px;padding:10px 18px;transition:.25s var(--eo);flex:0 0 auto}
+.open:hover{background:var(--terra-deep);transform:translateY(-2px)}
+.open svg{width:.95em;height:.95em}
+
+/* live preview: scaled iframe */
+.preview{position:relative;background:#E8E2D4;border-block:1px solid var(--line);overflow:hidden}
+.preview iframe{position:absolute;top:0;left:0;border:0;transform-origin:top left;background:#fff;pointer-events:auto}
+.preview .veil{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(28,24,18,0);transition:background .3s;cursor:pointer}
+.preview .veil span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(28,24,18,.78);border-radius:99px;padding:9px 18px;opacity:0;transition:opacity .3s}
+.preview .veil:hover span{opacity:1}
+.preview.live .veil{display:none}
+
+.dbody{padding:18px 24px 24px;display:flex;flex-direction:column;gap:14px;flex:1}
+.dbody p{font-size:14.5px;color:var(--ink-2);max-width:74ch}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+.chips span{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--terra-deep);background:#F4E5D5;border-radius:99px;padding:6px 12px}
+
+footer{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center}
+footer p{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);line-height:2.2}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 11 L12 4 L21 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10 V20 H19 V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="t"><b>Quest Construction</b><span>Roof Underwriter · Designs</span></span>
+    </div>
+    <div class="bar-right">
+      <div class="seg" role="group" aria-label="Preview device">
+        <button id="segDesk" class="on">Desktop</button>
+        <button id="segMob">Mobile</button>
+      </div>
+      <a class="bench" href="mailto:info@questconstruction.com">info@questconstruction.com</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="mlabel">Three directions · one tool · June 2026</span>
+    <h1>Three ways to <em>price a roof</em></h1>
+    <p>Each direction is the same Roof Underwriter — the same roof systems, labor and material lists, the live profit verdict, the price-to-margin slider and payment schedule — but built around its own look and feel. Hover a preview to use it live, or click Open to try any one full screen.</p>
+    <p class="note">Tip: <b>hover or click a preview</b> to interact with it, then move away to keep scrolling. <b>Open</b> launches the real, fully working calculator in a new tab. Use the <b>Desktop / Mobile</b> toggle (top right) to see how each looks on a phone.</p>
+  </div>
+</header>
+
+<main class="wrap deck" id="deck">
+
+  <div class="group"><span class="gl">Pick a look</span><span class="rule"></span><span class="gn">Same tool, three designs</span></div>
+
+  <!-- A · BRIGHT BOARD (featured, full width) -->
+  <article class="dcard" data-src="bright-board.html" style="grid-column:1/-1">
+    <div class="dhead">
+      <div class="lt"><span class="letter" style="background:var(--ink);color:#fff;border-color:var(--ink)">A</span><div><h2>Bright Board <em style="font-size:.5em">· colorful</em></h2><span class="tagline">white canvas, bold color groups</span></div></div>
+      <a class="open" href="bright-board.html" target="_blank" rel="noopener">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    </div>
+    <div class="preview"><div class="veil" role="button" tabindex="0" aria-label="Activate live preview"><span>Click to interact</span></div></div>
+    <div class="dbody">
+      <p>Bright and energetic. A clean white workspace with a big bold job title, then each section becomes a full-color group header — Labor, Materials, Pricing, Payment — with airy rows beneath and a bold status chip for the profit verdict. The easiest to scan at a glance.</p>
+      <div class="chips"><span>White canvas</span><span>Color-block groups</span><span>Big type</span><span>Status chips</span><span>Figtree</span></div>
+    </div>
+  </article>
+
+  <!-- B · WARM STUDIO -->
+  <article class="dcard" data-src="warm-studio.html">
+    <div class="dhead">
+      <div class="lt"><span class="letter">B</span><div><h2>Warm Studio</h2><span class="tagline">cream + black sidebar</span></div></div>
+      <a class="open" href="warm-studio.html" target="_blank" rel="noopener">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    </div>
+    <div class="preview"><div class="veil" role="button" tabindex="0" aria-label="Activate live preview"><span>Click to interact</span></div></div>
+    <div class="dbody">
+      <p>Warm and friendly. A cream workspace with a rounded black sidebar, round icon buttons, and a big greeting. Inputs sit on the left while the results — profit, margin slider, payment schedule — stay pinned in a soft right rail. Amber leads, with quiet pastel accents.</p>
+      <div class="chips"><span>Warm cream</span><span>Black sidebar</span><span>Amber + pastel</span><span>Results rail</span><span>Schibsted</span></div>
+    </div>
+  </article>
+
+  <!-- C · MONOCHROME STUDIO -->
+  <article class="dcard" data-src="monochrome-studio.html">
+    <div class="dhead">
+      <div class="lt"><span class="letter">C</span><div><h2>Monochrome Studio</h2><span class="tagline">sage, near black-and-white</span></div></div>
+      <a class="open" href="monochrome-studio.html" target="_blank" rel="noopener">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    </div>
+    <div class="preview"><div class="veil" role="button" tabindex="0" aria-label="Activate live preview"><span>Click to interact</span></div></div>
+    <div class="dbody">
+      <p>The most premium and understated. A soft sage workspace, near monochrome, with the net-profit verdict in a big black card with one huge number as the focal point. Roomy rounded cards, black round icons, amber used sparingly. Feels like a high-end product.</p>
+      <div class="chips"><span>Sage canvas</span><span>Monochrome</span><span>Black hero card</span><span>Big numbers</span><span>Geist</span></div>
+    </div>
+  </article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Quest Construction · Roof Underwriter design directions · Prepared June 2026<br>Three working builds sharing the same calculator and brand — each with its own look.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var DESK={w:1440,h:900},MOB={w:390,h:780};
+  var mode='desk';
+  var cards=Array.prototype.slice.call(document.querySelectorAll('.dcard'));
+
+  function layout(){
+    cards.forEach(function(card){
+      var pv=card.querySelector('.preview');
+      var f=pv.querySelector('iframe');
+      var cw=pv.clientWidth;
+      var s,w,h;
+      if(mode==='desk'){
+        w=DESK.w;h=DESK.h;s=cw/w;
+        pv.style.height=(h*s)+'px';
+        if(f){f.style.width=w+'px';f.style.height=h+'px';f.style.transform='scale('+s+')';f.style.left='0px';}
+      }else{
+        w=MOB.w;h=MOB.h;
+        var ph=Math.min(560,cw*0.9);
+        s=ph/h;
+        pv.style.height=ph+'px';
+        if(f){f.style.width=w+'px';f.style.height=h+'px';f.style.transform='scale('+s+')';f.style.left=((cw-w*s)/2)+'px';}
+      }
+    });
+  }
+
+  function spawn(card){
+    var pv=card.querySelector('.preview');
+    if(pv.querySelector('iframe'))return;
+    var f=document.createElement('iframe');
+    var src=card.getAttribute('data-src');
+    f.src=src;
+    f.title='Live preview';
+    f.loading='lazy';
+    pv.appendChild(f);
+    layout();
+  }
+
+  /* lazily create iframes as cards approach the viewport */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){spawn(e.target);io.unobserve(e.target);}});
+    },{rootMargin:'300px 0px'});
+    cards.forEach(function(c){io.observe(c);});
+  }else{cards.forEach(spawn);}
+
+  /* veil: previews start non-interactive so the page scrolls naturally */
+  cards.forEach(function(card){
+    var pv=card.querySelector('.preview'),veil=pv.querySelector('.veil');
+    function activate(){spawn(card);pv.classList.add('live');}
+    veil.addEventListener('click',activate);
+    veil.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
+    /* leaving the card re-arms the veil so stray scrolls don't get trapped */
+    card.addEventListener('mouseleave',function(){pv.classList.remove('live');});
+  });
+
+  /* device toggle */
+  var bd=document.getElementById('segDesk'),bm=document.getElementById('segMob');
+  function setMode(m){
+    mode=m;
+    bd.classList.toggle('on',m==='desk');
+    bm.classList.toggle('on',m==='mob');
+    layout();
+  }
+  bd.addEventListener('click',function(){setMode('desk');});
+  bm.addEventListener('click',function(){setMode('mob');});
+
+  window.addEventListener('resize',layout);
+  layout();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<!-- Roof Underwriter v2 — multi-system -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roof Underwriter — Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e7ece3; --card:#fbfdf9; --ink:#15170f; --ink2:#3a3d31; --mut:#6c7060; --faint:#9a9d8e;
+    --line:#e1e6dc; --line2:#d2d8cc; --field:#eef1ea;
+    --inkcard:#15170f; --inkcard2:#2a2d20;
+    --amber:#e0a01c;
+    --good:#2f5d3a; --goodink:#cfe6d2; --bad:#6e2620; --badink:#f0cfca; --warn:#7a5510;
+    --r:20px; --r2:13px;
+    --f:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --fm:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select{font-family:inherit}
+  .tnum{font-family:var(--fm);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .container{max-width:1280px;margin:0 auto;padding:30px 30px 80px}
+
+  /* ===== TOP NAV ===== */
+  .topbar{padding:22px 30px 0}
+  .topbar .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .logo{display:flex;align-items:center;gap:13px}
+  .logo .ic{width:42px;height:42px;border-radius:13px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+  .logo .nm{font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.1}
+  .logo .sub{font-size:12px;color:var(--mut);font-weight:500;margin-top:1px}
+  .navlinks{display:flex;align-items:center;gap:28px;margin-left:8px;flex:1}
+  .navlinks a{font-size:14px;color:var(--mut);font-weight:500;text-decoration:none;padding:4px 0;cursor:pointer}
+  .navlinks a.active{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
+  .navlinks a:hover{color:var(--ink)}
+  .tb-acts{display:flex;gap:9px;align-items:center}
+
+  /* black circular icon buttons - the signature motif */
+  .iconbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.14s;position:relative;flex:0 0 auto}
+  .iconbtn:hover{background:#2c2f20;transform:translateY(-1px)}
+  .iconbtn svg{width:18px;height:18px}
+  .iconbtn.amber{background:var(--amber);color:var(--ink)}
+  .iconbtn.amber:hover{background:#ca900f}
+  .iconbtn.admin.on{background:var(--amber);color:var(--ink)}
+  .iconbtn .tip{position:absolute;top:50px;right:0;background:var(--ink);color:#fff;font-size:11px;font-weight:500;padding:5px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:.12s;z-index:5}
+  .iconbtn:hover .tip{opacity:1}
+  #adminLbl{position:absolute;top:50px;right:0;background:var(--ink);color:#fff;font-size:11px;font-weight:500;padding:5px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:.12s;z-index:5}
+  .iconbtn.admin:hover #adminLbl{opacity:1}
+
+  /* ===== CARDS ===== */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .ch{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px}
+  .ch h2{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .ch .sub{font-size:15px;color:var(--mut);font-family:var(--fm);font-variant-numeric:tabular-nums}
+
+  /* ===== DASHBOARD LAYOUT ===== */
+  .grid{margin-top:26px;display:grid;grid-template-columns:340px minmax(0,1fr) 360px;grid-template-rows:auto auto;gap:22px;align-items:start}
+  .col-l{grid-column:1;grid-row:2}
+  .col-c{grid-column:2;grid-row:2}
+  .col-r{grid-column:3;grid-row:2}
+  @media(max-width:1100px){
+    .grid{grid-template-columns:300px minmax(0,1fr)}
+    .col-l{grid-column:1;grid-row:2}
+    .col-c{grid-column:2;grid-row:2}
+    .col-r{grid-column:1 / -1;grid-row:3}
+  }
+  @media(max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .col-l,.col-c,.col-r{grid-column:1;grid-row:auto}
+  }
+  .colstack>*+*{margin-top:22px}
+
+  /* ===== IDENTITY / DEAL HEAD (left col) ===== */
+  .dealhead{padding:24px}
+  .eyebrow{font-size:13px;color:var(--mut);font-weight:500;margin-bottom:10px}
+  .title{border:0;outline:0;background:none;font-size:30px;font-weight:700;letter-spacing:-.025em;color:var(--ink);width:100%;padding:0;margin-bottom:22px;line-height:1.1}
+  .title::placeholder{color:var(--faint)}
+  .config{display:flex;flex-direction:column;gap:18px;padding-top:22px;border-top:1px solid var(--line)}
+  .mfld{display:flex;flex-direction:column;gap:8px}
+  .mfld label{font-size:13px;font-weight:500;color:var(--mut)}
+  .mwrap,.sel{display:flex;align-items:center;background:var(--field);border:1px solid var(--line2);border-radius:11px;padding:0 13px;transition:.12s}
+  .mwrap:focus-within,.sel:focus-within{border-color:var(--ink);background:var(--card)}
+  .mwrap input{border:0;outline:0;background:none;font-size:16px;font-family:var(--fm);color:var(--ink);padding:11px 2px;width:100%;text-align:left}
+  .mwrap .suf{color:var(--faint);font-size:14px;font-family:var(--fm)}
+  .sel select{border:0;outline:0;background:none;font-size:15px;color:var(--ink);padding:12px 26px 12px 2px;cursor:pointer;appearance:none;width:100%}
+  .sel{position:relative}
+  .sel::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-65%) rotate(45deg);pointer-events:none}
+  .pairfld{display:flex;gap:14px}
+  .pairfld .mfld{flex:1}
+  .seg{display:inline-flex;flex-wrap:wrap;background:var(--field);border:1px solid var(--line2);border-radius:12px;padding:4px;gap:2px}
+  .seg button{border:0;background:none;color:var(--mut);padding:9px 13px;border-radius:9px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:.12s}
+  .seg button.on{background:var(--ink);color:#fff;font-weight:600}
+
+  /* lock note */
+  .locknote{margin-top:18px;display:none;align-items:flex-start;gap:10px;background:var(--field);border:1px solid var(--line2);color:var(--mut);padding:13px 15px;border-radius:13px;font-size:13px;font-weight:500;line-height:1.45}
+  .locknote.show{display:flex}
+  .locknote svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px}
+
+  /* ===== HERO NET CARD (black, full-width span) ===== */
+  /* script sets #netCard class to "s-net neutral|good|warn|bad" and
+     #netBig color to var(--ink|bad|warn|good); we redefine those vars
+     locally so they read correctly on the dark hero. */
+  .s-net{grid-column:1 / -1;background:var(--inkcard);color:#fff;border:0;border-radius:var(--r);padding:34px 38px;display:flex;align-items:center;justify-content:space-between;gap:44px;flex-wrap:wrap;
+    --ink:#fbfdf9;--good:#a9e0b4;--warn:var(--amber);--bad:#f0b5ac}
+  .s-net.good{background:linear-gradient(180deg,#1c2a1f,#141d16)}
+  .s-net.bad{background:linear-gradient(180deg,#2c1715,#1d100e)}
+  .s-net.warn{background:linear-gradient(180deg,#2a2415,#1c180f)}
+  .net-main{display:flex;flex-direction:column;min-width:280px}
+  .s-net .lab{font-size:14px;color:rgba(255,255,255,.62);font-weight:500}
+  .s-net .net{font-family:var(--fm);font-size:78px;font-weight:700;letter-spacing:-.04em;line-height:.95;margin-top:10px;color:#fff}
+  .s-net .row{display:flex;align-items:center;gap:14px;margin-top:20px}
+  .s-net .mg{font-size:14px;color:rgba(255,255,255,.7);font-weight:500;font-family:var(--fm)}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:30px;background:rgba(255,255,255,.1);color:#fff}
+  .pill .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pill.good{background:rgba(120,200,140,.18);color:#a9e0b4}
+  .pill.warn{background:rgba(224,160,28,.2);color:var(--amber)}
+  .pill.bad{background:rgba(230,140,130,.18);color:#f0b5ac}
+  .pill.neutral{background:rgba(255,255,255,.1);color:rgba(255,255,255,.8)}
+
+  /* hero stats grid */
+  .s-stats{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:1px;background:rgba(255,255,255,.1);border-radius:14px;overflow:hidden;flex:1;min-width:340px}
+  .st{padding:17px 18px;background:var(--inkcard)}
+  .s-net.good .st{background:#172019}.s-net.bad .st{background:#1a0f0d}.s-net.warn .st{background:#19150e}
+  .st .k{font-size:12.5px;color:rgba(255,255,255,.55);font-weight:500}
+  .st .v{font-size:21px;font-weight:600;font-family:var(--fm);letter-spacing:-.02em;margin-top:5px;color:#fff}
+  .st.key{outline:2px solid var(--amber);outline-offset:-2px;border-radius:10px}
+  .st .qin{display:flex;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:0 10px;margin-top:6px}
+  .st .qin:focus-within{border-color:var(--amber);background:rgba(255,255,255,.12)}
+  .st .qin .pre{color:rgba(255,255,255,.5);font-size:16px;font-family:var(--fm)}
+  .st .qin input{border:0;outline:0;background:none;font-size:21px;font-weight:600;font-family:var(--fm);color:#fff;padding:8px 2px;width:100%}
+
+  /* ===== LINE-ITEM CARDS ===== */
+  .lhead,.lrow{display:grid;grid-template-columns:1fr 54px 84px 90px 26px;gap:8px;align-items:center}
+  .lhead{padding:6px 24px 8px}
+  .lhead span{font-size:12px;color:var(--faint);font-weight:500}
+  .lhead .r{text-align:right}
+  .lrow{padding:3px 24px;border-top:1px solid var(--line)}
+  #laborRows .lrow:first-child,#matRows .lrow:first-child{border-top:0}
+  .lrow .nm{border:0;outline:0;background:none;font-size:14px;color:var(--ink);padding:10px 0;width:100%;border-bottom:1px solid transparent}
+  .lrow .nm:focus{border-bottom-color:var(--line2)}
+  .lrow .nm::placeholder{color:var(--faint)}
+  .lrow .mini{display:flex;align-items:center;background:var(--field);border:1px solid var(--line2);border-radius:9px;padding:0 8px}
+  .lrow .mini:focus-within{border-color:var(--ink);background:var(--card)}
+  .lrow .mini .pre{color:var(--faint);font-size:13px;font-family:var(--fm);display:flex;align-items:center}
+  .lrow .mini input{border:0;outline:0;background:none;font-size:13px;font-family:var(--fm);color:var(--ink2);padding:9px 0;width:100%;text-align:right}
+  .lrow .mini.lk{background:#e6e9e1;border-color:#dadfd2}
+  .lrow .mini.lk input{color:var(--faint);cursor:not-allowed}
+  .lrow .mini.lk .pre svg{width:11px;height:11px}
+  .lrow .amt{font-size:13px;font-weight:500;font-family:var(--fm);text-align:right}
+  .lrow .amt.zero{color:var(--faint);font-weight:400}
+  .lrow .del{border:0;background:none;color:var(--faint);font-size:17px;cursor:pointer;border-radius:7px;padding:2px;line-height:1}
+  .lrow .del:hover{color:var(--bad);background:#f0e2e0}
+  .ghdr{display:flex;align-items:center;justify-content:space-between;padding:11px 24px;background:var(--field);border-top:1px solid var(--line)}
+  .ghdr span{font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .ghdr .grm{border:0;background:none;color:var(--mut);font-size:12.5px;font-weight:500;cursor:pointer}
+  .ghdr .grm:hover{color:var(--bad);text-decoration:underline}
+  .addrow{margin:12px 24px 16px;width:calc(100% - 48px);border:1px dashed var(--line2);background:none;color:var(--mut);padding:12px;border-radius:12px;font-size:13.5px;font-weight:500;cursor:pointer;transition:.12s}
+  .addrow:hover{border-color:var(--ink);color:var(--ink)}
+  .csum{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-top:1px solid var(--line)}
+  .csum .k{font-size:14px;color:var(--mut)}
+  .csum .v{font-size:15px;font-weight:600;font-family:var(--fm);font-variant-numeric:tabular-nums}
+  .csum.s2{padding:9px 24px}.csum.s2 .k,.csum.s2 .v{color:var(--mut);font-weight:500;font-size:13.5px}
+
+  /* ===== PRICE TO MARGIN ===== */
+  .tgt{padding:8px 24px 24px}
+  .tgt .top{display:flex;align-items:center;justify-content:space-between}
+  .tgt .top label{font-size:14px;color:var(--ink2);font-weight:500}
+  .tgt .top .pc{font-size:20px;font-weight:700;font-family:var(--fm)}
+  input[type=range]{width:100%;margin:16px 0 10px;accent-color:var(--ink);height:5px}
+  .tgt .out{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line)}
+  .tgt .out .k{font-size:14px;color:var(--mut)}
+  .tgt .out .q{font-size:24px;font-weight:700;font-family:var(--fm)}
+  .tgt .hint{font-size:12.5px;color:var(--faint);font-family:var(--fm);text-align:right;margin-top:3px}
+  .tgt .apply{margin-top:18px;width:100%;background:var(--amber);color:var(--ink);border:0;padding:13px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:.12s}
+  .tgt .apply:hover{background:#ca900f}
+
+  /* ===== PAYMENT SCHEDULE (black card, right col) ===== */
+  .paycard{background:var(--inkcard);border:0}
+  .paycard .ch h2{color:#fff}
+  .prow{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-top:1px solid rgba(255,255,255,.1)}
+  .prow:first-of-type{border-top:0}
+  .prow .l{display:flex;align-items:center;gap:14px}
+  .prow .pc{font-size:14px;font-weight:700;font-family:var(--fm);color:var(--amber);width:42px}
+  .prow .nm{font-size:14px;color:rgba(255,255,255,.7)}
+  .prow .amt{font-size:17px;font-weight:600;font-family:var(--fm);color:#fff}
+
+  /* ===== MODALS / DRAWER / TOAST ===== */
+  .modal{position:fixed;inset:0;background:rgba(21,23,15,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50;backdrop-filter:blur(2px)}
+  .modal.open{display:flex}
+  .mcard{background:var(--card);border-radius:20px;width:100%;max-width:380px;padding:28px;box-shadow:0 30px 60px rgba(21,23,15,.3)}
+  .mcard h3{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:7px}
+  .mcard p{font-size:14px;color:var(--mut);margin-bottom:18px;line-height:1.5}
+  .mcard .pinin{display:flex;align-items:center;background:var(--field);border:1px solid var(--line2);border-radius:13px;padding:0 14px;margin-bottom:16px}
+  .mcard .pinin input{border:0;outline:0;background:none;font-size:20px;font-family:var(--fm);letter-spacing:.2em;padding:13px 2px;width:100%}
+  .mcard .mbtns{display:flex;gap:10px}
+  .mcard .mbtns button{flex:1;padding:13px;border-radius:13px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line2);background:var(--card)}
+  .mcard .mbtns button:hover{background:var(--field)}
+  .mcard .mbtns .go{background:var(--ink);border-color:var(--ink);color:#fff}
+  .mcard .mbtns .go:hover{background:#2c2f20}
+  .mcard .err{color:var(--bad);font-size:13px;margin-bottom:12px;display:none;font-weight:500}
+
+  .drawer{position:fixed;inset:0;background:rgba(21,23,15,.55);display:none;align-items:flex-start;justify-content:center;padding:70px 18px;z-index:40;backdrop-filter:blur(2px)}
+  .drawer.open{display:flex}
+  .dcard{background:var(--card);border-radius:20px;width:100%;max-width:580px;max-height:78vh;overflow:auto;box-shadow:0 30px 60px rgba(21,23,15,.28)}
+  .dh{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+  .dh h3{font-size:18px;font-weight:700;letter-spacing:-.02em}.dh button{border:0;background:none;font-size:24px;color:var(--mut);cursor:pointer;line-height:1}
+  .saved{padding:12px}
+  .si{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;border-radius:13px}
+  .si:hover{background:var(--field)}
+  .si .nm{font-size:15px;font-weight:600;cursor:pointer}.si .d{font-size:13px;color:var(--mut);margin-top:3px;cursor:pointer}
+  .si .right{display:flex;align-items:center;gap:15px}
+  .si .net{font-size:14px;font-weight:600;font-family:var(--fm);cursor:pointer}
+  .si .x{border:0;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:4px 7px;border-radius:7px}
+  .si .x:hover{color:var(--bad);background:#f0e2e0}
+  .empty{padding:48px;text-align:center;color:var(--faint);font-size:14px}
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:13px;font-size:13.5px;font-weight:500;opacity:0;transition:.22s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media print{body{background:#fff}.topbar,.tb-acts,.addrow,.del,.apply,.drawer,.modal{display:none}.card{box-shadow:none;break-inside:avoid}}
+</style>
+
+<div class="topbar"><div class="in">
+  <div class="logo">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 11 L12 4 L21 11" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10 V20 H19 V10" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><div class="nm">Quest</div><div class="sub">Roof Underwriter</div></div>
+  </div>
+  <div class="navlinks">
+    <a class="active">Underwriter</a>
+    <a>Deals</a>
+    <a>Pricebook</a>
+  </div>
+  <div class="tb-acts">
+    <button class="iconbtn admin" id="adminBtn" title="Admin"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11" stroke="currentColor" stroke-width="2"/></svg><span id="adminLbl">Admin</span></button>
+    <button class="iconbtn" id="newBtn" title="New deal"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tip">New deal</span></button>
+    <button class="iconbtn" id="openBtn" title="Saved deals"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tip">Saved deals</span></button>
+    <button class="iconbtn" id="printBtn" title="Print"><svg viewBox="0 0 24 24" fill="none"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M7 15h10v5H7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tip">Print</span></button>
+    <button class="iconbtn amber" id="saveBtn" title="Save deal"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 14h8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tip">Save deal</span></button>
+  </div>
+</div></div>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- HERO: net profit verdict (spans full width, row 1) -->
+    <div class="s-net neutral" id="netCard">
+      <div class="net-main">
+        <div class="lab">Net profit</div>
+        <div class="net tnum" id="netBig">$0</div>
+        <div class="row"><span class="mg" id="netPctBig">- margin</span><span class="pill neutral" id="healthPill"><span class="d"></span>Enter a quote</span></div>
+      </div>
+      <div class="s-stats">
+        <div class="st key"><div class="k">Client quote</div><div class="qin"><span class="pre">$</span><input id="quote" class="tnum" type="number" min="0" step="50" value="0"></div></div>
+        <div class="st"><div class="k">Quote / square</div><div class="v tnum" id="sQuoteSq">-</div></div>
+        <div class="st"><div class="k">Hard cost</div><div class="v tnum" id="sHard">$0</div></div>
+        <div class="st"><div class="k">Gross profit</div><div class="v tnum" id="sGross">$0</div></div>
+        <div class="st"><div class="k">Commission</div><div class="v tnum" id="sComm">$0</div></div>
+        <div class="st"><div class="k">Profit / square</div><div class="v tnum" id="sProfitSq">-</div></div>
+      </div>
+    </div>
+
+    <!-- LEFT: identity + deal config (row 2, col 1) -->
+    <div class="colstack col-l">
+      <div class="card dealhead">
+        <div class="eyebrow">Deal</div>
+        <input id="jobName" class="title" placeholder="Untitled job">
+        <div class="config">
+          <div class="mfld"><label>Roof system</label><div class="seg" id="typeSeg"></div></div>
+          <div class="mfld"><label>Project type</label><div class="seg" id="ptypeSeg"><button data-p="rr" class="on">R&amp;R</button><button data-p="new">New construction</button></div></div>
+          <div class="mfld"><label>Second system</label><div class="sel"><select id="secondSel"></select></div></div>
+          <div class="pairfld">
+            <div class="mfld"><label>Squares</label><div class="mwrap"><input id="squares" type="number" min="0" step="0.5" value="0"></div></div>
+            <div class="mfld"><label>Commission</label><div class="mwrap"><input id="comm" type="number" min="0" step="0.5" value="10"><span class="suf">%</span></div></div>
+          </div>
+        </div>
+        <div class="locknote" id="lockNote"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11" stroke="currentColor" stroke-width="2"/></svg><span id="lockNoteTxt"></span></div>
+      </div>
+    </div>
+
+    <!-- CENTER: line-item cards (row 2, col 2) -->
+    <div class="colstack col-c">
+      <div class="card">
+        <div class="ch"><h2>Labor</h2><div class="sub" id="laborSum">$0.00</div></div>
+        <div class="lhead"><span>Item</span><span class="r">Qty</span><span class="r">Unit</span><span class="r">Amount</span><span></span></div>
+        <div id="laborRows"></div>
+        <button class="addrow" data-add="labor">+ Add labor line</button>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Materials</h2><div class="sub" id="matTotal">$0.00</div></div>
+        <div class="lhead"><span>Item</span><span class="r">Qty</span><span class="r">Unit</span><span class="r">Amount</span><span></span></div>
+        <div id="matRows"></div>
+        <button class="addrow" data-add="mat">+ Add material line</button>
+        <div class="csum s2"><span class="k">Subtotal</span><span class="v tnum" id="matSub">$0.00</span></div>
+        <div class="csum s2"><span class="k">Sales tax (8.5%)</span><span class="v tnum" id="matTax">$0.00</span></div>
+        <div class="csum"><span class="k">Materials w/ tax</span><span class="v tnum" id="matTotal2">$0.00</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: results (row 2, col 3) -->
+    <div class="colstack col-r">
+      <div class="card">
+        <div class="ch"><h2>Price to a margin</h2></div>
+        <div class="tgt">
+          <div class="top"><label>Target net margin</label><span class="pc"><span id="tgtPct">22</span>%</span></div>
+          <input type="range" id="tgtSlider" min="0" max="45" value="22" step="1">
+          <div class="out"><span class="k">Quote needed</span><span class="q tnum" id="tgtQuote">$0</span></div>
+          <div class="hint" id="tgtSqHint">- / sq</div>
+          <button class="apply" id="applyTgt">Use this quote</button>
+        </div>
+      </div>
+      <div class="card paycard">
+        <div class="ch"><h2>Payment schedule</h2></div>
+        <div class="prow"><div class="l"><span class="pc">50%</span><span class="nm">Deposit / start</span></div><span class="amt tnum" id="pay50">$0</span></div>
+        <div class="prow"><div class="l"><span class="pc">30%</span><span class="nm">Material drop</span></div><span class="amt tnum" id="pay30">$0</span></div>
+        <div class="prow"><div class="l"><span class="pc">20%</span><span class="nm">Completion</span></div><span class="amt tnum" id="pay20">$0</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal" id="pinModal"><div class="mcard">
+  <h3>Admin access</h3><p>Enter the admin code to edit locked labor rates and material prices.</p>
+  <div class="err" id="pinErr">Incorrect code.</div>
+  <div class="pinin"><input id="pinInput" type="password" inputmode="numeric" placeholder="••••"></div>
+  <div class="mbtns"><button id="pinCancel">Cancel</button><button class="go" id="pinGo">Unlock</button></div>
+</div></div>
+
+<div class="drawer" id="drawer"><div class="dcard"><div class="dh"><h3>Saved deals</h3><button id="closeDrawer">×</button></div><div class="saved" id="savedList"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* Storage: use the host's window.storage if present (e.g. Claude artifact host),
+   otherwise fall back to the browser's localStorage so Save/Load works in a
+   plain HTML file opened from disk. Same async {value} shape either way. */
+if(!window.storage){
+  window.storage={
+    set:async(k,v)=>{localStorage.setItem(k,v);},
+    get:async(k)=>{const v=localStorage.getItem(k);return v==null?null:{value:v};},
+    list:async(prefix)=>{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(prefix)===0)keys.push(k);}return{keys};},
+    delete:async(k)=>{localStorage.removeItem(k);}
+  };
+}
+
+const money=n=>'$'+(Math.round(n)).toLocaleString('en-US');
+const money2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(n).toFixed(1)+'%';
+const ADMIN_PIN='';     // empty = click Admin to unlock instantly. Set a code (e.g. '1234') to require it for your reps.
+const TAX_RATE=0.085;   // sales tax always applied (change here if your rate differs)
+
+const SYSTEMS={
+  shingle:{label:'Shingle',
+    labor:[['Shingle install labor / sq',0,110],['Walk deck',0,1000],['Plywood labor / sheet',0,4],['Solar un/re-install',0,200],['Dump & gas',1,500]],
+    mat:[['GAF Timberline HDZ shingles / sq',0,125],['GAF ridge cap / 33ft',0,86.25],['GAF starter strip / bundle',0,84.85],['SecureGrip 30 underlayment',0,100],['Metal underlayment',0,125],['Underlayment nails',0,24.60],['Shingle coil nails 1-1/4',0,55.80],['Staples (overhang)',0,41.50],['Base sheet 2sq black',0,130],['Cap sheet 1sq',0,130],['Flashings',0,30],['Drip edge 10ft',0,8],['Plastic roof cement 5gal',0,74],['Pipe jacks',0,20],['Valley metal 10ft',0,40],['Fascia trim 1x4 16ft',0,30],['Misc',0,500]]},
+  tile:{label:'Tile',
+    labor:[['Tile install labor / sq',0,120],['Tile loader / sq',0,25],['Metal',0,250],['Solar un/re-install',0,200],['Dump & gas',1,800]],
+    mat:[['Eagle tile / sq',0,120],['Tile trim / ln ft',0,5],['Ply40 / tile seal underlayment',0,55],['Furring strips',0,14],['Valley metals 10ft',0,44],['Drip edge 2x2 10ft',0,8],['Birdstop / eave riser',0,10],['Pipejacks',0,15],['Other flashings',0,15],['Plastic cap nails',0,25],['Nails',0,55],['Hip & ridge blocker',0,100],['Plastic cement 4.75gal',0,75],['Base sheet 2sq',0,130],['Cap sheet 1sq',0,130],['Ice & water barrier',0,120],['Misc',0,500]]},
+  foam:{label:'Foam',
+    labor:[['SPF foam application / sq',0,150],['Surface prep & clean / sq',0,40],['Solar un/re-install',0,200],['Dump & gas',1,400]],
+    mat:[['Spray foam 2.5lb / sq',0,120],['Base coat / sq',0,60],['Top coat + granules / sq',0,50],['Primer',0,50],['Caulking / sealant',0,25],['Patch / repair',0,40],['Misc',0,500]]},
+  metal:{label:'Metal',
+    labor:[['Metal panel install / sq',0,150],['Tear-off / sq',0,60],['Trim & flashing labor / ln ft',0,8],['Solar un/re-install',0,200],['Dump & gas',1,500]],
+    mat:[['Metal panels (PBR / standing seam) / sq',0,120],['Ridge cap / hip',0,15],['Trim & rake flashing / ln ft',0,10],['Roof-to-wall flashing / ln ft',0,10],['Drip edge / eave',0,8],['Zee bar',0,10],['Inside/outside foam closures',0,5],['Painted screws / box',0,40],['Butyl tape / sealant',0,25],['Synthetic underlayment / sq',0,100],['Ice & water barrier',0,120],['Pipe jacks',0,20],['Misc',0,500]]}
+};
+const ORDER=['shingle','tile','foam','metal'];
+
+let state={primary:'shingle',ptype:'rr',secondary:null,labor:[],mat:[],admin:false};
+const matLocked=()=>!state.admin;                              // material prices: always admin-only
+const laborLocked=()=>state.ptype==='new' && !state.admin;     // labor rates: locked on new construction
+
+function buildPrimary(){
+  state.labor=SYSTEMS[state.primary].labor.map(([n,q,p])=>[n,q,p,'main']);
+  state.mat=SYSTEMS[state.primary].mat.map(([n,q,p])=>[n,q,p,'main']);
+  state.secondary=null;
+}
+function applySecondary(sys){
+  state.labor=state.labor.filter(r=>r[3]==='main');
+  state.mat=state.mat.filter(r=>r[3]==='main');
+  state.secondary=sys||null;
+  if(sys){
+    SYSTEMS[sys].labor.forEach(([n,q,p])=>state.labor.push([n,q,p,sys]));
+    SYSTEMS[sys].mat.forEach(([n,q,p])=>state.mat.push([n,q,p,sys]));
+  }
+}
+
+function renderSeg(){
+  $('typeSeg').innerHTML=ORDER.map(k=>`<button data-t="${k}" class="${k===state.primary?'on':''}">${SYSTEMS[k].label}</button>`).join('');
+  $('typeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setPrimary(b.dataset.t));
+}
+function renderSecondSel(){
+  const opts=['<option value="">None</option>'].concat(ORDER.filter(k=>k!==state.primary).map(k=>`<option value="${k}" ${state.secondary===k?'selected':''}>+ ${SYSTEMS[k].label}</option>`));
+  $('secondSel').innerHTML=opts.join('');
+}
+function lockSvg(){return '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="#94a3b8" stroke-width="2.4"/><path d="M8 11 V8.5 a4 4 0 0 1 8 0 V11" stroke="#94a3b8" stroke-width="2.4"/></svg>';}
+
+function rowHTML(kind,i,r){
+  const lk = kind==='labor' ? laborLocked() : matLocked();
+  return `<div class="lrow" data-k="${kind}" data-i="${i}">
+    <input class="nm" value="${(r[0]||'').replace(/"/g,'&quot;')}" placeholder="Item name">
+    <div class="mini"><input class="q" type="number" step="0.5" value="${r[1]||''}" placeholder="0"></div>
+    <div class="mini ${lk?'lk':''}"><span class="pre">${lk?lockSvg():'$'}</span><input class="u" type="number" step="0.01" value="${r[2]||''}" placeholder="0" ${lk?'readonly':''}></div>
+    <div class="amt ${r[1]*r[2]?'':'zero'}">${money2(r[1]*r[2])}</div>
+    <button class="del">×</button></div>`;
+}
+function listHTML(arr,kind){
+  let html='',last='main';
+  arr.forEach((r,i)=>{
+    const g=r[3]||'main';
+    if(g!=='main' && g!==last){html+=`<div class="ghdr"><span>+ ${SYSTEMS[g].label} add-on</span><button class="grm" data-g="${g}">Remove</button></div>`;}
+    last=g;
+    html+=rowHTML(kind,i,r);
+  });
+  return html;
+}
+function render(){
+  $('laborRows').innerHTML=listHTML(state.labor,'labor');
+  $('matRows').innerHTML=listHTML(state.mat,'mat');
+  const showNote=!state.admin;
+  $('lockNote').classList.toggle('show',showNote);
+  if(showNote)$('lockNoteTxt').textContent=state.ptype==='new'
+    ? 'Material and labor prices are locked for new construction — only Admin can edit unit prices.'
+    : 'Material prices are locked — only Admin can edit them.';
+  bind();calc();
+}
+function bind(){
+  document.querySelectorAll('.lrow').forEach(row=>{
+    const k=row.dataset.k,i=+row.dataset.i,a=state[k];
+    row.querySelector('.nm').oninput=e=>{a[i][0]=e.target.value};
+    row.querySelector('.q').oninput=e=>{a[i][1]=parseFloat(e.target.value)||0;rtot(row,a[i]);calc()};
+    const u=row.querySelector('.u');
+    if(u && !u.readOnly) u.oninput=e=>{a[i][2]=parseFloat(e.target.value)||0;rtot(row,a[i]);calc()};
+    row.querySelector('.del').onclick=()=>{a.splice(i,1);if(!a.length)a.push(['',0,0,'main']);render()};
+  });
+  document.querySelectorAll('.grm').forEach(b=>b.onclick=()=>{applySecondary(null);renderSecondSel();render();});
+}
+function rtot(row,r){const t=row.querySelector('.amt');t.textContent=money2(r[1]*r[2]);t.classList.toggle('zero',!(r[1]*r[2]));}
+
+function calc(){
+  const sq=parseFloat($('squares').value)||0, commR=(parseFloat($('comm').value)||0)/100;
+  const laborSum=state.labor.reduce((s,r)=>s+r[1]*r[2],0);
+  const matSub=state.mat.reduce((s,r)=>s+r[1]*r[2],0);
+  const matTaxAmt=matSub*TAX_RATE, matTotal=matSub+matTaxAmt, hardCost=laborSum+matTotal;
+  $('laborSum').textContent=money2(laborSum);
+  $('matSub').textContent=money2(matSub);$('matTax').textContent=money2(matTaxAmt);
+  $('matTotal').textContent=money2(matTotal);$('matTotal2').textContent=money2(matTotal);
+  const quote=parseFloat($('quote').value)||0;
+  const gross=quote-hardCost, comm=quote*commR, net=gross-comm, netPct=quote>0?net/quote*100:0;
+  $('sHard').textContent=money(hardCost);$('sGross').textContent=money(gross);$('sComm').textContent=money(comm);
+  $('sQuoteSq').textContent=sq>0?money(quote/sq):'—';
+  $('sProfitSq').textContent=sq>0?money(net/sq):'—';
+  $('netBig').textContent=money(net);$('netPctBig').textContent=quote>0?pct(netPct)+' margin':'— margin';
+  let cls,txt;
+  if(quote<=0){cls='neutral';txt='Enter a quote'}
+  else if(net<0){cls='bad';txt='Losing money'}
+  else if(netPct<15){cls='bad';txt='Thin margin'}
+  else if(netPct<22){cls='warn';txt='Workable'}
+  else{cls='good';txt='Healthy'}
+  const pill=$('healthPill');pill.className='pill '+cls;pill.innerHTML='<span class="d"></span>'+txt;
+  $('netCard').className='s-net '+(quote<=0?'neutral':cls);
+  $('netBig').style.color=quote<=0?'var(--ink)':(cls==='bad'?'var(--bad)':cls==='warn'?'var(--warn)':'var(--good)');
+  $('pay50').textContent=money(quote*0.5);$('pay30').textContent=money(quote*0.3);$('pay20').textContent=money(quote*0.2);
+  const t=(parseFloat($('tgtSlider').value)||0)/100;$('tgtPct').textContent=$('tgtSlider').value;
+  const denom=(1-commR)-t;
+  if(denom>0){const need=hardCost/denom;$('tgtQuote').textContent=money(need);$('tgtSqHint').textContent=sq>0?money(need/sq)+' / sq':'set squares for $/sq';window._need=need;}
+  else{$('tgtQuote').textContent='—';$('tgtSqHint').textContent='target too high for commission';window._need=0;}
+  window._net=net;window._netPct=netPct;
+}
+
+function setPrimary(sys){
+  state.primary=sys;buildPrimary();renderSeg();renderSecondSel();render();
+}
+function setSecondary(sys){applySecondary(sys||null);render();}
+function setPtype(p){state.ptype=p;$('ptypeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();}
+
+$('ptypeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setPtype(b.dataset.p));
+$('secondSel').onchange=e=>setSecondary(e.target.value);
+$('quote').addEventListener('input',calc);['squares','comm'].forEach(id=>$(id).addEventListener('input',calc));
+$('tgtSlider').addEventListener('input',calc);
+$('applyTgt').onclick=()=>{if(window._need>0){$('quote').value=Math.round(window._need);calc();toast('Quote set to '+money(window._need));}};
+document.querySelectorAll('.addrow').forEach(b=>b.onclick=()=>{state[b.dataset.add==='labor'?'labor':'mat'].push(['',0,0,'main']);render();});
+$('newBtn').onclick=()=>{$('jobName').value='';$('squares').value=0;$('quote').value=0;setPtype('rr');setPrimary(state.primary);toast('New deal');};
+$('printBtn').onclick=()=>window.print();
+
+/* admin */
+function setAdmin(on){state.admin=on;$('adminBtn').classList.toggle('on',on);$('adminLbl').textContent=on?'Admin on':'Admin';render();}
+$('adminBtn').onclick=()=>{
+  if(state.admin){setAdmin(false);toast('Pricing locked');}
+  else if(!ADMIN_PIN){setAdmin(true);toast('Pricing unlocked — you can edit prices now');}
+  else {$('pinErr').style.display='none';$('pinInput').value='';$('pinModal').classList.add('open');setTimeout(()=>$('pinInput').focus(),50);}
+};
+$('pinCancel').onclick=()=>$('pinModal').classList.remove('open');
+$('pinGo').onclick=()=>{ if($('pinInput').value===ADMIN_PIN){$('pinModal').classList.remove('open');setAdmin(true);toast('Admin unlocked');} else {$('pinErr').style.display='block';} };
+$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinGo').click();});
+
+let tT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),1800);}
+
+/* save / load */
+function snapshot(){return{name:$('jobName').value||'Untitled',primary:state.primary,ptype:state.ptype,secondary:state.secondary,squares:$('squares').value,comm:$('comm').value,quote:$('quote').value,labor:state.labor,mat:state.mat,net:window._net||0,netPct:window._netPct||0,ts:Date.now()};}
+$('saveBtn').onclick=async()=>{const s=snapshot();const key='estimate:'+((s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40))||'untitled')+'-'+Date.now().toString(36);
+  try{await window.storage.set(key,JSON.stringify(s));toast('Saved “'+s.name+'”');}catch(e){toast('Could not save');}};
+$('openBtn').onclick=async()=>{await renderSaved();$('drawer').classList.add('open');};
+$('closeDrawer').onclick=()=>$('drawer').classList.remove('open');
+$('drawer').onclick=e=>{if(e.target===$('drawer'))$('drawer').classList.remove('open');};
+async function renderSaved(){const list=$('savedList');list.innerHTML='<div class="empty">Loading…</div>';
+  let keys=[];try{const r=await window.storage.list('estimate:');keys=r&&r.keys?r.keys:[];}catch(e){keys=[];}
+  if(!keys.length){list.innerHTML='<div class="empty">No saved deals yet. Build one and hit “Save deal”.</div>';return;}
+  const items=[];for(const k of keys){try{const v=await window.storage.get(k);if(v&&v.value)items.push([k,JSON.parse(v.value)]);}catch(e){}}
+  items.sort((a,b)=>b[1].ts-a[1].ts);
+  list.innerHTML=items.map(([k,s])=>{const col=s.netPct<15?'var(--bad)':s.netPct<22?'var(--warn)':'var(--good)';const d=new Date(s.ts);const sec=s.secondary?(' + '+SYSTEMS[s.secondary].label):'';
+    return `<div class="si" data-k="${k}"><div><div class="nm">${s.name}</div><div class="d">${SYSTEMS[s.primary]?SYSTEMS[s.primary].label:s.primary}${sec} · ${s.ptype==='new'?'New constr.':'R&R'} · ${s.squares||0} sq</div></div>
+    <div class="right"><span class="net" style="color:${col}">${money(s.net||0)} · ${(s.netPct||0).toFixed(0)}%</span><button class="x">🗑️</button></div></div>`;}).join('');
+  list.querySelectorAll('.si').forEach(el=>{const k=el.dataset.k;
+    el.querySelector('.nm').onclick=()=>loadSnap(k);el.querySelector('.d').onclick=()=>loadSnap(k);el.querySelector('.net').onclick=()=>loadSnap(k);
+    el.querySelector('.x').onclick=async ev=>{ev.stopPropagation();try{await window.storage.delete(k);}catch(e){}renderSaved();};});}
+async function loadSnap(key){try{const v=await window.storage.get(key);if(!v||!v.value)return;const s=JSON.parse(v.value);
+  state.primary=s.primary||'shingle';state.ptype=s.ptype||'rr';state.secondary=s.secondary||null;
+  state.labor=s.labor.map(r=>[r[0],r[1],r[2],r[3]||'main']);state.mat=s.mat.map(r=>[r[0],r[1],r[2],r[3]||'main']);
+  $('jobName').value=s.name==='Untitled'?'':s.name;$('squares').value=s.squares;$('comm').value=s.comm;$('quote').value=s.quote;
+  renderSeg();renderSecondSel();$('ptypeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===state.ptype));
+  render();$('drawer').classList.remove('open');toast('Loaded “'+s.name+'”');}catch(e){toast('Could not load');}}
+
+/* boot */
+renderSeg();buildPrimary();renderSecondSel();render();
+</script>
+</html>
